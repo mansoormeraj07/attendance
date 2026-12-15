@@ -97,6 +97,28 @@ if ($a === 'tfa_policy') {
   out(wj('policy.json', $p) ? 1 : 0, $p['on'] ? 'Two-step login settings saved.' : 'Two-step login is switched off for everyone.');
 }
 
+if ($a === 'sync_key') {
+  $key = bin2hex(random_bytes(24));
+  $S = ['h' => hash('sha256', $key), 'at' => time(), 'last' => null, 'n' => 0, 'on' => 1];
+  if (($in['op'] ?? '') === 'off') { @unlink(D . 'sync.json'); out(1, 'Auto-sync switched off. The old key no longer works.'); }
+  out(wj('sync.json', $S) ? 1 : 0, 'New key created. Copy it now, it is shown only once.', ['key' => $key]);
+}
+
+if ($a === 'sync_set') {
+  $S = rj('sync.json', null); if (!$S) out(0, 'Create a key first.');
+  $S['on'] = !empty($in['on']) ? 1 : 0;
+  out(wj('sync.json', $S) ? 1 : 0, $S['on'] ? 'Auto-sync is ON.' : 'Auto-sync is OFF. The office PC is refused until you turn it on again.');
+}
+if ($a === 'sync_restore') {
+  $f = (string)($in['file'] ?? '');
+  if (!preg_match('/^(pre-sync|auto-\d{8}-\d{6}|undo-\d{8}-\d{6})\.json$/', $f) || !is_file(D . 'backup/' . $f)) out(0, 'That saved copy was not found.');
+  $bd = D . 'backup/';
+  if (is_file(D . 'data.json')) @copy(D . 'data.json', $bd . 'undo-' . date('Ymd-His') . '.json');
+  if (!@copy($bd . $f, D . 'data.json')) out(0, 'Could not restore. Check the data folder permission.');
+  $S = rj('sync.json', null); if ($S) { $S['on'] = 0; wj('sync.json', $S); }
+  out(1, 'Data restored and auto-sync switched OFF. Turn it on again when you are ready.');
+}
+
 function secs($v, $unit) {
   $v = (float)$v; $u = ['m' => 60, 'h' => 3600, 'd' => 86400][$unit] ?? 0;
   $n = (int)round($v * $u);

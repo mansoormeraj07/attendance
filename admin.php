@@ -133,6 +133,13 @@ button:hover:not(:disabled){border-color:rgba(91,140,255,.6)}
 <label>Weekly off day<select id="wo"><option value="-1">None</option><option value="0">Sunday</option><option value="5">Friday</option><option value="6">Saturday</option></select></label></div>
 <button class="p" id="ss">Save shift timings</button><div class="m" id="m2"></div></div>
 
+<?php $SY = rj('sync.json', null); $SON = $SY && (!isset($SY['on']) || $SY['on']); $BK = array_reverse(array_map('basename', glob(D . 'backup/*.json') ?: [])); sort($BK); $BK = array_reverse($BK); ?><div class="card"><h2>Auto-sync from ZKBioTime</h2>
+<p class="s">An office PC sends each day's first and last punch to this dashboard by itself. <?= $SY ? 'Status: <b>' . ($SON ? 'ON' : 'OFF') . '</b>. Key created ' . h(date('j M Y', (int)$SY['at'])) . '. Last sync: <b>' . (!empty($SY['last']) ? h(date('j M, H:i', (int)$SY['last'])) . '</b> (' . (int)$SY['n'] . ' records)' : 'never</b>') : 'Not set up yet.' ?></p>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><?php if ($SY): ?><button class="p" id="syt" data-on="<?= $SON ? 0 : 1 ?>"><?= $SON ? 'Turn OFF' : 'Turn ON' ?></button><?php endif; ?><button id="syk"><?= $SY ? 'Make a new key' : 'Create key' ?></button><?php if ($SY): ?><button id="syo">Remove key</button><?php endif; ?></div>
+<?php if ($BK): ?><div class="sbx" style="margin-top:10px"><b>Go back</b> <span class="s">Restores an earlier copy of your data and switches auto-sync OFF. A copy of today's data is kept too, so you can undo the undo.</span>
+<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><select id="syf"><?php foreach ($BK as $f): $lbl = $f === 'pre-sync.json' ? 'Before auto-sync was ever used' : (preg_match('/^(auto|undo)-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})/', $f, $q) ? ($q[1] === 'undo' ? 'Before a restore: ' : 'Before sync of ') . "$q[4]/$q[3]/$q[2] $q[5]:$q[6]" : $f); ?><option value="<?= h($f) ?>"><?= h($lbl) ?></option><?php endforeach; ?></select><button id="syr">Restore this copy</button></div></div><?php endif; ?>
+<pre id="syp" hidden style="white-space:pre-wrap;word-break:break-all;margin:10px 0 0;padding:10px;border:1px dashed var(--line);border-radius:10px"></pre><div class="m" id="msy"></div></div>
+
 <div class="card"><h2>Two-step login</h2>
 <p class="s">Users type a 6 digit code from an authenticator app (Google, Microsoft, Authy, 2FAS and others) after their password. <?= $tfaN ?> of <?= count($us) ?> users have it on.</p>
 <div class="g"><label class="c" style="grid-column:1/-1"><input type="checkbox" id="tfon"<?= !empty($TP['on'])?' checked':'' ?>> Two-step login is available (untick to switch it OFF for everyone; nobody is asked for a code)</label>
@@ -217,6 +224,10 @@ $('#ua').onclick=async()=>{const b={name:$('#un').value,username:$('#uu').value.
  $('#shp').textContent=`Login page: ${url}\nUsername: ${b.username}\nPassword: ${b.password}`;$('#sh').hidden=false;$('#sh').scrollIntoView({block:'center'})};
 $('#shc').onclick=async()=>{try{await navigator.clipboard.writeText($('#shp').textContent);$('#shc').textContent='Copied'}catch(e){const s=getSelection(),r=document.createRange();r.selectNodeContents($('#shp'));s.removeAllRanges();s.addRange(r);$('#shc').textContent='Press Ctrl+C'}};
 $('#shd').onclick=()=>location.reload();
+$('#syk').onclick=async()=>{if(document.querySelector('#syo')&&!confirm('A new key replaces the old one and turns auto-sync ON. The office PC script must be updated. Continue?'))return;const r=await api('sync_key',{});say('#msy',r.ok,r.msg);if(r.ok){$('#syp').textContent=r.key;$('#syp').hidden=false}};
+if($('#syo'))$('#syo').onclick=async()=>{if(!confirm('Remove the key? The office PC will stop working until you make a new key.'))return;const r=await api('sync_key',{op:'off'});say('#msy',r.ok,r.msg);if(r.ok)setTimeout(()=>location.reload(),900)};
+if($('#syt'))$('#syt').onclick=async()=>{const r=await api('sync_set',{on:$('#syt').dataset.on=='1'});say('#msy',r.ok,r.msg);if(r.ok)setTimeout(()=>location.reload(),900)};
+if($('#syr'))$('#syr').onclick=async()=>{if(!confirm('Restore "'+$('#syf').selectedOptions[0].text+'"? Auto-sync will be switched OFF.'))return;const r=await api('sync_restore',{file:$('#syf').value});say('#msy',r.ok,r.msg);if(r.ok)setTimeout(()=>location.reload(),1200)};
 $('#tfs').onclick=async()=>{const r=await api('tfa_policy',{on:$('#tfon').checked,must:$('#tfmu').checked,from:$('#tffr').value});say('#mtf',r.ok,r.msg)};
 document.addEventListener('change',e=>{if(e.target.classList.contains('tx')){const row=e.target.closest('.ur');ua('u_tfa_x',{username:row.querySelector('[data-a=set]').dataset.u,on:e.target.checked},row.querySelector('.rm'))}});
 $('#wall').onclick=async()=>{const r=await api('u_welall',{on:true});say('#mw',r.ok,r.msg);if(r.ok)setTimeout(()=>location.reload(),1100)};

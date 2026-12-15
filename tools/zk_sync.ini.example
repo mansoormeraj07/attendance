@@ -1,0 +1,15 @@
+[zkbiotime]
+; the address you open ZKBioTime at on this PC, no trailing slash
+url = http://localhost:8000
+; the read-only user made for this sync
+username = dashsync
+password = PUT_PASSWORD_HERE
+
+[dashboard]
+url = https://att.heptix.ae
+; made in Admin > Auto-sync from ZKBioTime
+key = PUT_SYNC_KEY_HERE
+
+[options]
+; how many days back to resend each time (3 covers people who leave the next morning)
+days = 3
