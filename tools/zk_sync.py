@@ -7,6 +7,7 @@ every day, and sends them to the dashboard.  Run every 10 minutes with Windows T
   python zk_sync.py --discover   shows what ZKBioTime returns (no data is sent)
   python zk_sync.py --dry-run    shows the rows that would be sent (no data is sent)
   python zk_sync.py              sends the last DAYS days to the dashboard
+  python zk_sync.py --days 90    same, but for the last 90 days (use once at the start to fill 3 months)
 """
 import configparser, json, os, sys, urllib.request, urllib.error, urllib.parse
 from datetime import datetime, timedelta
@@ -18,6 +19,7 @@ if not cfg.read(os.path.join(HERE, 'zk_sync.ini'), encoding='utf-8'):
 Z, D = cfg['zkbiotime'], cfg['dashboard']
 BASE = Z['url'].rstrip('/')
 DAYS = int(cfg.get('options', 'days', fallback='3'))
+if '--days' in sys.argv: DAYS = int(sys.argv[sys.argv.index('--days') + 1])   # e.g. --days 90 for the first fill
 LOG = os.path.join(HERE, 'zk_sync.log')
 
 def log(m):

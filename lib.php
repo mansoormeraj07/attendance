@@ -134,6 +134,19 @@ function tfa_banner($m) {
   $txt = $late ? 'Your admin account does not have two-step login yet. Please set it up now.' : 'Two-step login becomes <b>mandatory in ' . $d . ' day' . ($d > 1 ? 's' : '') . '</b>. Set it up now in 2 minutes.';
   return '<div id="tfab" style="position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;max-width:calc(100vw - 24px);display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:rgba(14,21,48,.95);color:#e8ecf8;border:1px solid rgba(91,140,255,.5);border-radius:14px;padding:10px 14px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.5)"><span>' . $txt . '</span><a href="tfa.php" style="color:#fff;text-decoration:none;font-weight:600;background:linear-gradient(135deg,#5b8cff,#8a5bff);border-radius:10px;padding:7px 12px">Set up</a><button type="button" onclick="this.parentNode.remove()" aria-label="Close" style="background:none;border:0;color:#8f9bb8;font-size:20px;cursor:pointer;line-height:1">&times;</button></div>';
 }
+/* How many months of attendance rows the website keeps (0 = keep everything). Older rows are dropped when data is saved. */
+function keep_months() { $r = rj('retention.json', ['m' => 3]); return max(0, min(60, (int)($r['m'] ?? 3))); }
+function prune_rows($rows) { $m = keep_months(); if (!$m) return $rows; $c = date('Y-m-d', strtotime("-$m months")); return array_values(array_filter($rows, function ($r) use ($c) { return $r[3] >= $c; })); }
+/* What the dashboard shows: the uploaded file (unlimited) plus the live auto-sync rows (live.json, last N months). A live row replaces an uploaded row for the same person and day. */
+function dataset() {
+  $d = rj('data.json', ['meta' => null, 'rows' => []]); $l = rj('live.json', ['rows' => []]);
+  if (empty($l['rows'])) return $d;
+  $mm = []; foreach ($d['rows'] as $r) $mm[$r[0] . '|' . $r[3]] = $r;
+  foreach ($l['rows'] as $r) $mm[$r[0] . '|' . $r[3]] = $r;
+  $rows = array_values($mm); $dates = array_column($rows, 3);
+  $meta = ['file' => (!empty($d['meta']['file']) ? $d['meta']['file'] . ' + ' : '') . 'live auto-sync', 'at' => date('Y-m-d H:i', (int)($l['at'] ?? time())), 'count' => count($rows), 'from' => min($dates), 'to' => max($dates)];
+  return ['meta' => $meta, 'rows' => $rows];
+}
 /* One-time welcome / what's new popup. Admin ticks 'Show welcome message' per user (admin panel); it shows once, then un-ticks itself. */
 const WELCOME_V=8;
 function welcome_items() { return [

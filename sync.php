@@ -25,17 +25,11 @@ foreach ($in['rows'] as $r) {
   $new[] = [is_numeric($id) ? (int)$id : c($id, 30), c(trim((string)$r[1]), 80), c(trim((string)$r[2]) ?: 'General', 40), $d, $t($r[4]), $t($r[5])];
 }
 if (!$new) bye(400, 0, 'No valid rows.');
-$old = rj('data.json', ['meta' => null, 'rows' => []]);
+$old = rj('live.json', ['rows' => []]);
 $mm = []; foreach ($old['rows'] as $r) $mm[$r[0] . '|' . $r[3]] = $r;
 $chg = 0; foreach ($new as $r) { $key = $r[0] . '|' . $r[3]; if (!isset($mm[$key]) || $mm[$key] !== $r) $chg++; $mm[$key] = $r; }
-if ($chg > 0 && is_file(D . 'data.json')) {   /* keep a copy of what was there before, so the admin can go back */
-  $bd = D . 'backup/'; if (!is_dir($bd)) @mkdir($bd, 0755, true);
-  if (!is_file($bd . 'pre-sync.json')) @copy(D . 'data.json', $bd . 'pre-sync.json');
-  @copy(D . 'data.json', $bd . 'auto-' . date('Ymd-His') . '.json');
-  $al = glob($bd . 'auto-*.json') ?: []; sort($al); foreach (array_slice($al, 0, max(0, count($al) - 10)) as $f) @unlink($f);
-}
-$rows = array_values($mm); $dates = array_column($rows, 3);
-$meta = ['file' => 'ZKBioTime auto-sync', 'at' => date('Y-m-d H:i'), 'count' => count($rows), 'from' => min($dates), 'to' => max($dates)];
-if (!wj('data.json', ['meta' => $meta, 'rows' => $rows])) bye(500, 0, 'Could not write the data folder.');
+$rows = prune_rows(array_values($mm));
+if (!$rows) bye(400, 0, 'All rows are older than the months kept for live data.');
+if (!wj('live.json', ['at' => time(), 'rows' => $rows])) bye(500, 0, 'Could not write the data folder.');
 $S['last'] = time(); $S['n'] = count($new); wj('sync.json', $S);
 bye(200, 1, 'Saved.', ['received' => count($new), 'changed' => $chg, 'total' => count($rows)]);

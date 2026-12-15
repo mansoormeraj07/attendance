@@ -2,7 +2,7 @@
 require __DIR__ . '/lib.php';
 $me = need(); $B = brand(); $role = $me['role']; $admin = $role === 'admin';
 $canSave = $admin || ($role === 'viewer' && !empty($me['up']) && $me['dept'] === '');
-$d = rj('data.json', ['meta' => null, 'rows' => []]);
+$d = dataset();
 if ($role === 'customer') $d = ['meta' => null, 'rows' => []];
 elseif (!$admin && $me['dept'] !== '') $d['rows'] = array_values(array_filter($d['rows'], fn($r) => $r[2] === $me['dept']));
 $asg = (array)rj('assign.json', []);

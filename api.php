@@ -32,6 +32,7 @@ if ($a === 'data') {
     foreach ($rows as $r) $mm[$r[0] . '|' . $r[3]] = $r;
     $rows = array_values($mm);
   }
+
   $dates = array_column($rows, 3);
   $meta = ['file' => cut($in['file'] ?? 'Upload', 100), 'at' => date('Y-m-d H:i'), 'count' => count($rows), 'from' => min($dates), 'to' => max($dates)];
   if (!wj('data.json', ['meta' => $meta, 'rows' => $rows])) out(0, 'Could not write the data folder. Set its permission to 755.');
@@ -104,19 +105,21 @@ if ($a === 'sync_key') {
   out(wj('sync.json', $S) ? 1 : 0, 'New key created. Copy it now, it is shown only once.', ['key' => $key]);
 }
 
+if ($a === 'retention') {
+  $m = max(0, min(60, (int)($in['m'] ?? 3))); wj('retention.json', ['m' => $m]);
+  $l = rj('live.json', null); $n = 0;
+  if ($l && !empty($l['rows'])) { $rows = prune_rows($l['rows']); $n = count($l['rows']) - count($rows); if ($n > 0) { $l['rows'] = $rows; wj('live.json', $l); } }
+  out(1, $m ? "Live auto-sync keeps the last $m months." . ($n ? " $n older live records were removed." : '') : 'Live auto-sync keeps everything it receives.');
+}
 if ($a === 'sync_set') {
   $S = rj('sync.json', null); if (!$S) out(0, 'Create a key first.');
   $S['on'] = !empty($in['on']) ? 1 : 0;
   out(wj('sync.json', $S) ? 1 : 0, $S['on'] ? 'Auto-sync is ON.' : 'Auto-sync is OFF. The office PC is refused until you turn it on again.');
 }
-if ($a === 'sync_restore') {
-  $f = (string)($in['file'] ?? '');
-  if (!preg_match('/^(pre-sync|auto-\d{8}-\d{6}|undo-\d{8}-\d{6})\.json$/', $f) || !is_file(D . 'backup/' . $f)) out(0, 'That saved copy was not found.');
-  $bd = D . 'backup/';
-  if (is_file(D . 'data.json')) @copy(D . 'data.json', $bd . 'undo-' . date('Ymd-His') . '.json');
-  if (!@copy($bd . $f, D . 'data.json')) out(0, 'Could not restore. Check the data folder permission.');
+if ($a === 'sync_clear') {
   $S = rj('sync.json', null); if ($S) { $S['on'] = 0; wj('sync.json', $S); }
-  out(1, 'Data restored and auto-sync switched OFF. Turn it on again when you are ready.');
+  @unlink(D . 'live.json');
+  out(1, 'Live data removed and auto-sync switched OFF. The dashboard shows only your uploaded file again.');
 }
 
 function secs($v, $unit) {
