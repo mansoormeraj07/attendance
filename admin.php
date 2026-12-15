@@ -157,6 +157,7 @@ button:hover:not(:disabled){border-color:rgba(91,140,255,.6)}
 <div class="g" style="margin-top:8px"><select class="r"><option value="admin"<?= $r==='admin'?' selected':'' ?>>Admin</option><option value="viewer"<?= $r==='viewer'?' selected':'' ?>>View-only</option><option value="customer"<?= $r==='customer'?' selected':'' ?>>Customer</option></select>
 <select class="d"<?= $r!=='viewer'?' disabled':'' ?>><option value="">All departments</option><?php foreach ($depts as $dp): ?><option value="<?= h($dp) ?>"<?= ($x['dept'] ?? '')===$dp?' selected':'' ?>><?= h($dp) ?></option><?php endforeach; ?></select></div>
 <label class="c"><input type="checkbox" class="u"<?= !empty($x['up'])?' checked':'' ?><?= $r!=='viewer'?' disabled':'' ?>> Can save new files for everyone (view-only users with no department limit)</label>
+<label class="c"><input type="checkbox" class="sd"<?= !empty($x['sd'])?' checked':'' ?>> Customer can also see the company's saved and live data (read-only) besides uploading their own file</label>
 <label class="c"><input type="checkbox" class="w"<?= !empty($x['wel'])?' checked':'' ?>> Show the welcome message once on their next login<?= (empty($x['wel']) && !empty($x['seen'])) ? ' <span class="s">(already shown)</span>' : '' ?></label>
 <div class="sbx" data-u="<?= h($x['username']) ?>"<?= $r==='admin'?' hidden':'' ?>><div class="sbh"><b>Subscription</b><span class="tm-st" data-u="<?= h($x['username']) ?>"></span></div>
 <div class="sbc"><input type="number" class="tv" min="1" value="7" aria-label="Amount of time"><select class="tu" aria-label="Unit"><option value="m">minutes</option><option value="h">hours</option><option value="d" selected>days</option></select>
@@ -239,7 +240,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a=='pw'){const p=prompt('New password for '+u+' (at least 10 characters)');if(p)ua('u_pw',{username:u,password:p},R)}
  else if(a=='tfr'){if(confirm('Reset two-step login for '+u+'? They can set it up again.'))ua('u_tfa_reset',{username:u},R)}
  else if(a=='del'){if(confirm(u==ME?'Delete your own account? You will be signed out. Make sure another admin exists.':'Delete '+u+'?'))ua('u_del',{username:u},R)}
- else if(a=='set')ua('u_set',{username:u,role:row.querySelector('.r').value,dept:row.querySelector('.d').value,up:row.querySelector('.u').checked,wel:row.querySelector('.w').checked},R)});
+ else if(a=='set')ua('u_set',{username:u,role:row.querySelector('.r').value,dept:row.querySelector('.d').value,up:row.querySelector('.u').checked,wel:row.querySelector('.w').checked,sd:row.querySelector('.sd').checked},R)});
 
 /* ---------- subscriptions ---------- */
 const U=<?= jx($U) ?>,SK=Date.now()-<?= time() ?>*1000;

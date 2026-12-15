@@ -3,7 +3,8 @@ require __DIR__ . '/lib.php';
 $me = need(); $B = brand(); $role = $me['role']; $admin = $role === 'admin';
 $canSave = $admin || ($role === 'viewer' && !empty($me['up']) && $me['dept'] === '');
 $d = dataset();
-if ($role === 'customer') $d = ['meta' => null, 'rows' => []];
+$cSd = $role === 'customer' && !empty($me['sd']);
+if ($role === 'customer' && !$cSd) $d = ['meta' => null, 'rows' => []];
 elseif (!$admin && $me['dept'] !== '') $d['rows'] = array_values(array_filter($d['rows'], fn($r) => $r[2] === $me['dept']));
 $asg = (array)rj('assign.json', []);
 if ($role === 'customer') $asg = [];
@@ -532,7 +533,7 @@ main{max-width:1180px}
 <script src="assets/parse.js?v=<?= $v('parse.js') ?>"></script>
 <script>
 const BR=<?= jx(['name' => $B['name'], 'tagline' => $B['tagline'], 'accent' => $B['accent'], 'on' => $B['on'], 'logo' => $B['logo']]) ?>;
-const USER=<?= jx(['name' => $me['name'], 'user' => $me['username'], 'role' => $role, 'save' => $canSave, 'welcome' => !empty($me['wel'])]) ?>;
+const USER=<?= jx(['name' => $me['name'], 'user' => $me['username'], 'role' => $role, 'save' => $canSave, 'sd' => $cSd, 'welcome' => !empty($me['wel'])]) ?>;
 const IDLE=<?= IDLE ?>;
 const SUB=<?= jx($sub) ?>,CSRF=<?= jx(csrf()) ?>,CFG=<?= jx(settings()) ?>,ASG0=<?= jx((object)$asg) ?>;
 let RAW=<?= jx($d['rows']) ?>,SRC=<?= jx($d['meta']['file'] ?? '') ?>;

@@ -144,6 +144,7 @@ if (strpos($a, 'u_') === 0) {
     if (strlen($pw) < 10) out(0, 'Password needs at least 10 characters.');
     $nm = cut(trim((string)($in['name'] ?? '')), 60);
     $nu = ['username'=>$un,'name'=>$nm !== '' ? $nm : $un,'role'=>$role,'dept'=>$dept,'up'=>$up,'hash'=>password_hash($pw, PASSWORD_DEFAULT),'last'=>null,'exp'=>null,'dur'=>null,'startOn'=>null,'wel'=>!empty($in['wel'])];
+    if ($role === 'customer' && !empty($in['sd'])) $nu['sd'] = 1;
     $tm = $in['timer'] ?? null;
     if ($role !== 'admin' && is_array($tm) && !empty($tm['on'])) {
       $d = secs($tm['value'] ?? 0, $tm['unit'] ?? '');
@@ -158,7 +159,7 @@ if (strpos($a, 'u_') === 0) {
     elseif ($a === 'u_del') { unset($us[$i]); }
     elseif ($a === 'u_tfa_reset') { unset($us[$i]['tfa']); log_event('tfa_reset', $us[$i]['username']); }
     elseif ($a === 'u_tfa_x') { if (!empty($in['on'])) $us[$i]['tfa_x'] = 1; else unset($us[$i]['tfa_x']); }
-    elseif ($a === 'u_set') { $us[$i]['role'] = $role; $us[$i]['dept'] = $dept; $us[$i]['up'] = $up; $us[$i]['wel'] = !empty($in['wel']); if ($role === 'admin') { $us[$i]['exp'] = $us[$i]['dur'] = $us[$i]['startOn'] = null; } }
+    elseif ($a === 'u_set') { $us[$i]['role'] = $role; $us[$i]['dept'] = $dept; $us[$i]['up'] = $up; $us[$i]['wel'] = !empty($in['wel']); if ($role === 'customer' && !empty($in['sd'])) $us[$i]['sd'] = 1; else unset($us[$i]['sd']); if ($role === 'admin') { $us[$i]['exp'] = $us[$i]['dur'] = $us[$i]['startOn'] = null; } }
     elseif ($a === 'u_timer') {
       if ($us[$i]['role'] === 'admin') out(0, 'Admins never expire, so they cannot have a timer.');
       $op = (string)($in['op'] ?? ''); $x = &$us[$i]; $now = time();

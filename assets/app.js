@@ -345,7 +345,7 @@ $('#f').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)loadFile(f
 {const z=$('#empty');['dragenter','dragover'].forEach(n=>document.addEventListener(n,e=>{e.preventDefault();z.classList.add('on')}));
  ['dragleave','drop'].forEach(n=>document.addEventListener(n,e=>{e.preventDefault();z.classList.remove('on')}));
  document.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)loadFile(f)})}
-$('#upback').onclick=()=>{if(USER.role==='customer'){LOCAL=false;RAW=[];SRC='';resetF();build();render();$('#sub').textContent='Attendance dashboard'}else location.reload()};
+$('#upback').onclick=()=>{if(USER.role==='customer'&&!USER.sd){LOCAL=false;RAW=[];SRC='';resetF();build();render();$('#sub').textContent='Attendance dashboard'}else location.reload()};
 if($('#upsave'))$('#upsave').onclick=async()=>{const b=$('#upsave');b.disabled=true;
  try{const r=await(await fetch('api.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'data',csrf:CSRF,rows:RAW,file:SRC,merge:$('#upm').checked})})).json();
   toast(r.msg,4000);if(r.ok)setTimeout(()=>location.reload(),1200);else b.disabled=false}
