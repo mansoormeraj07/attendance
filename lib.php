@@ -82,12 +82,50 @@ function jx($v) { return json_encode($v, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG |
 function settings() { return rj('settings.json', ['m'=>['s'=>540,'e'=>1080],'e'=>['s'=>900,'e'=>1560],'n'=>['s'=>1200,'e'=>1920,'on'=>0],'grace'=>10,'ot'=>30,'tol'=>120,'off'=>0]); }
 function brand() {
   $b = (array)rj('brand.json', []) + ['name'=>'Attendance Portal','tagline'=>'Shift attendance, simplified','accent'=>'#1F4FD8','contact'=>''];
+  if (!isset(palettes()[$b['palette'] ?? ''])) $b['palette'] = 'violet';
+  if (!isset($b['theme'])) $b['theme'] = isset($b['glass']) && !$b['glass'] ? 'aurora' : 'glass';
   if (!preg_match('/^#[0-9a-fA-F]{6}$/', (string)$b['accent'])) $b['accent'] = '#1F4FD8';
   $f = __DIR__ . '/assets/logo.png';
   $b['logo'] = is_file($f) ? 'assets/logo.png?v=' . filemtime($f) : null;
   $x = hexdec(substr($b['accent'], 1, 2)) * .299 + hexdec(substr($b['accent'], 3, 2)) * .587 + hexdec(substr($b['accent'], 5, 2)) * .114;
   $b['on'] = $x > 170 ? '#142033' : '#FFFFFF';
   return $b;
+}
+/* Themes. To add a new look: put its CSS (and optional JS) in assets/ and add one line here. The admin picks the theme in Admin > Branding. */
+function themes() {
+  return [
+    'glass'  => ['name' => 'Glass', 'desc' => 'Frosted glass panels and a floating pill sidebar.', 'css' => 'assets/glass.css', 'js' => 'assets/glass.js'],
+    'aurora' => ['name' => 'Aurora (classic dark)', 'desc' => 'The original dark look with a slim side rail.', 'css' => null, 'js' => null],
+  ];
+}
+/* Colour schemes for themes that use --g1..--g4 (Glass). 'brand' follows the brand colour. */
+function palettes() {
+  return [
+    'violet'  => ['Violet', '#7c5cff', '#22d3ee', '#ec4899', '#3b82f6'],
+    'ocean'   => ['Ocean', '#3b82f6', '#06b6d4', '#8b5cf6', '#0ea5e9'],
+    'emerald' => ['Emerald', '#10b981', '#14b8a6', '#84cc16', '#06b6d4'],
+    'sunset'  => ['Sunset', '#f97316', '#ec4899', '#eab308', '#ef4444'],
+    'rose'    => ['Rose', '#f43f5e', '#a855f7', '#fb7185', '#ec4899'],
+    'brand'   => ['My brand colour', null, '#22d3ee', '#ec4899', '#3b82f6'],
+  ];
+}
+function palette_css() {
+  $P = palettes(); $b = brand(); $k = isset($P[$b['palette']]) ? $b['palette'] : 'violet'; $c = $P[$k];
+  $g1 = $c[1] ?: $b['accent'];
+  if ($k === 'brand') { $c[2] = $b['accent']; $c[3] = $b['accent']; $c[4] = $b['accent']; }
+  return '<style>:root{--g1:' . $g1 . ';--g2:' . $c[2] . ';--g3:' . $c[3] . ';--g4:' . $c[4] . '}</style>';
+}
+function theme_slug() {
+  $T = themes(); $q = $_GET['theme'] ?? (isset($_GET['glass']) ? ($_GET['glass'] !== '0' ? 'glass' : 'aurora') : '');
+  if ($q !== '' && isset($T[$q])) return $q;
+  $t = brand()['theme']; return isset($T[$t]) ? $t : 'glass';
+}
+function theme_head() {
+  $t = themes()[theme_slug()]; $o = '';
+  foreach (['css' => '<link rel="stylesheet" href="%s?v=%d">', 'js' => '<script defer src="%s?v=%d"></script>'] as $k => $tpl)
+    if (!empty($t[$k])) $o .= sprintf($tpl, $t[$k], @filemtime(__DIR__ . '/' . $t[$k]) ?: 1);
+  if (!empty($t['css'])) $o .= palette_css();   /* after the theme CSS so the chosen colours win */
+  return $o;
 }
 function brand_css($b) { return ':root{--acc:' . $b['accent'] . ';--onacc:' . $b['on'] . '}'; }
 

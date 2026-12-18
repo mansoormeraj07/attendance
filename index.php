@@ -396,7 +396,7 @@ main{max-width:1180px}
 .steps{min-height:0}
 @media(prefers-reduced-motion:reduce){#bot .botc h3:before{animation:none}}
 </style>
-</head>
+<?= theme_head() ?></head>
 <body>
 <header class="top"><div class="in">
  <div class="tile"><?php if ($B['logo']): ?><img src="<?= h($B['logo']) ?>" alt="<?= h($B['name']) ?> logo"><?php else: ?><b><?= h($ini) ?></b><?php endif; ?></div>

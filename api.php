@@ -65,7 +65,7 @@ if ($a === 'brand') {
   if ($name === '') out(0, 'Company name cannot be empty.');
   $acc = (string)($in['accent'] ?? '');
   if (!preg_match('/^#[0-9a-fA-F]{6}$/', $acc)) out(0, 'Pick a valid colour.');
-  out(wj('brand.json', ['name' => $name, 'tagline' => cut(trim((string)($in['tagline'] ?? '')), 100), 'accent' => strtoupper($acc), 'contact' => cut(trim((string)($in['contact'] ?? '')), 160)]) ? 1 : 0, 'Branding saved.');
+  out(wj('brand.json', ['name' => $name, 'tagline' => cut(trim((string)($in['tagline'] ?? '')), 100), 'accent' => strtoupper($acc), 'contact' => cut(trim((string)($in['contact'] ?? '')), 160), 'palette' => isset(palettes()[(string)($in['palette'] ?? '')]) ? $in['palette'] : 'violet', 'theme' => isset(themes()[(string)($in['theme'] ?? '')]) ? $in['theme'] : 'glass']) ? 1 : 0, 'Branding saved.');
 }
 
 if ($a === 'logo') {

@@ -35,7 +35,7 @@ h2{font-size:16px;margin:0 0 4px}
 label{display:grid;gap:3px;font-size:13px;color:var(--mut)}
 label.c{display:flex;gap:8px;align-items:center;margin-top:8px}
 input,select{color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;width:100%}
-input[type=checkbox]{width:auto}input[type=color]{padding:2px;height:40px}
+input[type=checkbox],input[type=radio]{width:auto}input[type=color]{padding:2px;height:40px}
 button{color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer}
 button.p{background:var(--acc);color:var(--onacc);border:0;margin-top:12px;font-weight:600}
 button:disabled{opacity:.5;cursor:default}
@@ -91,7 +91,7 @@ main,.bar .in{max-width:980px}
 input,select{background:rgba(255,255,255,.06)}
 button.p{background:linear-gradient(135deg,#5b8cff,#8a5bff);color:#fff;box-shadow:0 0 18px rgba(91,140,255,.35)}
 button:hover:not(:disabled){border-color:rgba(91,140,255,.6)}
-</style></head><body>
+</style><?= theme_head() ?></head><body>
 <div class="bar"><div class="in"><div class="tile"><?php if ($B['logo']): ?><img src="<?= h($B['logo']) ?>" alt=""><?php else: ?><b><?= h(strtoupper(substr($B['name'], 0, 1))) ?></b><?php endif; ?></div>
 <h1><?= h($B['name']) ?><small>Admin panel</small></h1><a class="b" href="index.php">Open dashboard</a><a class="b" href="logout.php">Log out</a></div></div>
 <main>
@@ -115,6 +115,14 @@ button:hover:not(:disabled){border-color:rgba(91,140,255,.6)}
 <label>Tagline (shown on login page)<input id="bt" maxlength="100" value="<?= h($B['tagline']) ?>"></label>
 <label>Message for users whose subscription has ended<input id="bk" maxlength="160" value="<?= h($B['contact']) ?>" placeholder="e.g. WhatsApp +971 50 000 0000"></label>
 <label>Brand colour<div style="display:flex;gap:8px"><input type="color" id="bc" value="<?= h($B['accent']) ?>" style="width:64px"><input id="bh" maxlength="7" value="<?= h($B['accent']) ?>"></div></label></div>
+<div style="margin-top:12px"><b style="font-size:14px">Theme</b><div class="s" style="margin:2px 0 6px">Changes the look of the login page, dashboard and this panel. You can switch any time.</div>
+<?php foreach (themes() as $slug => $th): ?><label class="c" style="align-items:flex-start;margin-top:6px"><input type="radio" name="bth" value="<?= h($slug) ?>"<?= $B['theme'] === $slug ? ' checked' : '' ?>><span><b style="color:var(--ink)"><?= h($th['name']) ?></b> <a href="index.php?theme=<?= h($slug) ?>" target="_blank" rel="noopener" style="font-size:12px">Preview</a><br><span style="font-size:12.5px"><?= h($th['desc']) ?></span></span></label>
+<?php endforeach; ?>
+<div class="s" style="margin:12px 0 6px">Colours (for the Glass theme)</div>
+<div id="pal" style="display:flex;gap:8px;flex-wrap:wrap"><?php foreach (palettes() as $k => $pl): $g1 = $pl[1] ?: $B['accent']; $g2 = $k === 'brand' ? $B['accent'] : $pl[2]; ?>
+<label style="cursor:pointer;display:grid;gap:4px;justify-items:center;font-size:12px"><input type="radio" name="bpal" value="<?= h($k) ?>" style="position:absolute;opacity:0"<?= $B['palette'] === $k ? ' checked' : '' ?>><span class="sw" style="width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,<?= h($g1) ?>,<?= h($g2) ?>);border:2px solid transparent"></span><?= h($pl[0]) ?></label>
+<?php endforeach; ?></div></div>
+<style>#pal input:checked+.sw{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 25%,transparent)}#pal input:focus-visible+.sw{outline:2px solid var(--ink);outline-offset:2px}</style>
 <button class="p" id="bs">Save branding</button><div class="m" id="m4"></div></div>
 
 <div class="card"><h2>Saved attendance data</h2>
@@ -191,7 +199,7 @@ $('#gr').value=S.grace;$('#ot').value=S.ot;$('#tl').value=S.tol;$('#wo').value=S
 /* branding */
 $('#bc').oninput=e=>{$('#bh').value=e.target.value.toUpperCase()};
 $('#bh').oninput=e=>{if(/^#[0-9a-f]{6}$/i.test(e.target.value))$('#bc').value=e.target.value};
-$('#bs').onclick=async()=>{const r=await api('brand',{name:$('#bn').value,tagline:$('#bt').value,accent:$('#bh').value,contact:$('#bk').value});say('#m4',r.ok,r.ok?'Branding saved. Reloading...':r.msg);if(r.ok)setTimeout(()=>location.reload(),900)};
+$('#bs').onclick=async()=>{const r=await api('brand',{name:$('#bn').value,tagline:$('#bt').value,accent:$('#bh').value,contact:$('#bk').value,theme:(document.querySelector('input[name=bth]:checked')||{}).value,palette:(document.querySelector('input[name=bpal]:checked')||{}).value});say('#m4',r.ok,r.ok?'Branding saved. Reloading...':r.msg);if(r.ok)setTimeout(()=>location.reload(),900)};
 $('#lb').onclick=()=>$('#lf').click();
 $('#lf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  const url=URL.createObjectURL(f),im=new Image();
