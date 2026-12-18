@@ -93,9 +93,13 @@ function brand() {
 }
 /* Themes. To add a new look: put its CSS (and optional JS) in assets/ and add one line here. The admin picks the theme in Admin > Branding. */
 function themes() {
+  $g = ['assets/glass.css']; $v = ['assets/glass.css', 'assets/glass-variants.css'];
   return [
-    'glass'  => ['name' => 'Glass', 'desc' => 'Frosted glass panels and a floating pill sidebar.', 'css' => 'assets/glass.css', 'js' => 'assets/glass.js'],
-    'aurora' => ['name' => 'Aurora (classic dark)', 'desc' => 'The original dark look with a slim side rail.', 'css' => null, 'js' => null],
+    'glass'       => ['name' => 'Glass (dark)', 'desc' => 'Dark frosted glass with a floating pill sidebar.', 'css' => $g, 'js' => 'assets/glass.js', 'gl' => ''],
+    'glass-light' => ['name' => 'Glass (light)', 'desc' => 'Bright, airy frosted glass on a soft blue-white background.', 'css' => $v, 'js' => 'assets/glass.js', 'gl' => 'light'],
+    'cream'       => ['name' => 'Off-white (cream)', 'desc' => 'Warm off-white paper look with soft glass cards. Easy on the eyes.', 'css' => $v, 'js' => 'assets/glass.js', 'gl' => 'cream'],
+    'mixed'       => ['name' => 'Mixed (dark menu, light page)', 'desc' => 'Dark glass sidebar with an off-white page. The best of both.', 'css' => $v, 'js' => 'assets/glass.js', 'gl' => 'mixed'],
+    'aurora'      => ['name' => 'Aurora (classic dark)', 'desc' => 'The original dark look with a slim side rail.', 'css' => null, 'js' => null, 'gl' => ''],
   ];
 }
 /* Colour schemes for themes that use --g1..--g4 (Glass). 'brand' follows the brand colour. */
@@ -122,8 +126,9 @@ function theme_slug() {
 }
 function theme_head() {
   $t = themes()[theme_slug()]; $o = '';
-  foreach (['css' => '<link rel="stylesheet" href="%s?v=%d">', 'js' => '<script defer src="%s?v=%d"></script>'] as $k => $tpl)
-    if (!empty($t[$k])) $o .= sprintf($tpl, $t[$k], @filemtime(__DIR__ . '/' . $t[$k]) ?: 1);
+  if (!empty($t['gl'])) $o .= '<script>document.documentElement.setAttribute("data-gl","' . $t['gl'] . '")</script>';
+  foreach ((array)($t['css'] ?? []) as $f) $o .= '<link rel="stylesheet" href="' . $f . '?v=' . (@filemtime(__DIR__ . '/' . $f) ?: 1) . '">';
+  if (!empty($t['js'])) $o .= '<script defer src="' . $t['js'] . '?v=' . (@filemtime(__DIR__ . '/' . $t['js']) ?: 1) . '"></script>';
   if (!empty($t['css'])) $o .= palette_css();   /* after the theme CSS so the chosen colours win */
   return $o;
 }

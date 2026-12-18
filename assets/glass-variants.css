@@ -1,0 +1,97 @@
+/* Light variants of the Glass theme. Loaded after glass.css. html[data-gl] = light | cream | mixed. */
+html[data-gl]{color-scheme:light}
+/* tokens, one set per variant */
+html[data-gl=light]:root{--bg:#e9eefb;--card:rgba(255,255,255,.62);--soft:rgba(255,255,255,.5);--ink:#14203a;--mut:#56648a;--line:rgba(20,32,58,.14);--good:#0f8f66;--warn:#a85f00;--bad:#c62828;--m:#b7791f;--mt:#8a5d00;--e:#4256d0;--onE:#fff;--gl-base:#e8edf9;--gl-ctl:rgba(255,255,255,.7);--gl-txt:#14203a;--gl-icon:#44527a;--gl-glow:.34}
+html[data-gl=cream]:root,html[data-gl=mixed]:root{--bg:#f5f0e6;--card:rgba(255,253,248,.78);--soft:rgba(255,253,248,.6);--ink:#2a251d;--mut:#7a6f60;--line:rgba(70,52,24,.15);--good:#0f8a60;--warn:#a85f00;--bad:#c0392b;--m:#b7791f;--mt:#8a5d00;--e:#4256d0;--onE:#fff;--gl-base:#f4efe5;--gl-ctl:rgba(255,253,248,.85);--gl-txt:#2a251d;--gl-icon:#6d6252;--gl-glow:.2}
+html[data-gl]:root{--gl-fill:linear-gradient(160deg,rgba(255,255,255,.82),rgba(255,255,255,.42));--gl-line:rgba(255,255,255,.9);--gl-hi:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(20,32,58,.05);--gl-sh:0 18px 44px rgba(60,72,120,.16)}
+html[data-gl=cream]:root,html[data-gl=mixed]:root{--gl-fill:linear-gradient(160deg,rgba(255,254,250,.9),rgba(255,251,242,.55));--gl-sh:0 16px 40px rgba(90,66,24,.14)}
+html[data-gl],html[data-gl] body{background-color:var(--gl-base)!important;color:var(--gl-txt)}
+html[data-gl] body{background-image:radial-gradient(55% 45% at 12% 8%,color-mix(in srgb,var(--g1) calc(var(--gl-glow)*100%),transparent),transparent 62%),radial-gradient(48% 42% at 88% 14%,color-mix(in srgb,var(--g2) calc(var(--gl-glow)*100%),transparent),transparent 62%),radial-gradient(60% 50% at 72% 100%,color-mix(in srgb,var(--g3) calc(var(--gl-glow)*100%),transparent),transparent 62%)!important}
+html[data-gl] #aur3,html[data-gl] body:before,html[data-gl] body:after{opacity:.0!important}
+/* controls and text */
+html[data-gl] body:not(.auth) :is(.btn,select,input[type=search],input[type=time],input[type=number],input[type=date],input[type=text],input[type=password],input:not([type]),.seg,button.hb,button,textarea){background:var(--gl-ctl)!important;border:1px solid var(--line)!important;color:var(--gl-txt)!important}
+html[data-gl] body:not(.auth) :is(.btn.pri,button.p,.seg button[aria-pressed=true]){background:linear-gradient(135deg,color-mix(in srgb,var(--g1) 78%,#fff 10%),var(--g1))!important;color:#fff!important;border:0!important}
+html[data-gl] .seg button{background:none!important;border:0!important}
+html[data-gl] .chips button[aria-pressed=true]{background:rgba(255,255,255,.9)!important;color:var(--gl-txt)!important}
+html[data-gl] a.b,html[data-gl] .bar a.b{color:var(--gl-txt);background:var(--gl-ctl);border-color:var(--line)!important}
+html[data-gl] .bar{background:rgba(255,255,255,.55)!important;border-bottom:1px solid var(--gl-line)!important;color:var(--gl-txt)!important}
+html[data-gl] .bar h1,html[data-gl] .bar small{color:var(--gl-txt)!important}
+html[data-gl] :is(.sub2,.s,small){color:var(--mut)}
+html[data-gl] body:not(.auth) :is(.card,.kpi,.emp,.banner,.drop,.setbar,.att,.sc,.hc,.pop,#notif,.cmdk .box){color:var(--gl-txt)}
+html[data-gl] body:not(.auth) .dl{background:rgba(255,255,255,.35)!important}
+html[data-gl] body:not(.auth) :is(#drawer,.drawer){background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(246,248,255,.88))!important;color:var(--gl-txt);box-shadow:-24px 0 70px rgba(40,56,110,.22)!important}
+/* sidebar: light glass with dark icons */
+html[data-gl=light] :is(#rail,#gnav),html[data-gl=cream] :is(#rail,#gnav){color:var(--gl-icon)}
+html[data-gl=light] :is(#rail a,#rail .rbtn,#gnav a),html[data-gl=cream] :is(#rail a,#rail .rbtn,#gnav a){color:var(--gl-icon)}
+html[data-gl=light] :is(#rail a.on,#gnav a.on),html[data-gl=cream] :is(#rail a.on,#gnav a.on){color:#fff!important}
+html[data-gl=light] :is(#rail .rb,#gnav .gb,#rail .ru),html[data-gl=cream] :is(#rail .rb,#gnav .gb,#rail .ru){color:var(--gl-txt)}
+html[data-gl=light] #rail .ru small,html[data-gl=cream] #rail .ru small{color:var(--mut)}
+html[data-gl=light] :is(#rail a:hover,#rail .rbtn:hover,#gnav a:hover),html[data-gl=cream] :is(#rail a:hover,#rail .rbtn:hover,#gnav a:hover){background:rgba(255,255,255,.7)!important;color:var(--gl-txt)}
+html[data-gl=light] #rail .rbtn,html[data-gl=cream] #rail .rbtn{background:rgba(255,255,255,.6)!important;border-color:var(--line)!important}
+html[data-gl=light] #rail .tpill,html[data-gl=cream] #rail .tpill{color:var(--gl-txt);background:rgba(255,255,255,.6);border-color:var(--line)}
+html[data-gl] #rail:not(.pin) [data-tip]:hover:after,html[data-gl] #gnav:not(.pin) [data-tip]:hover:after{background:rgba(255,255,255,.95);color:var(--gl-txt);border-color:var(--line)}
+/* mixed: dark glass menu, light page */
+html[data-gl=mixed] :is(#rail,#gnav){background:linear-gradient(165deg,rgba(40,48,92,.94),rgba(16,20,44,.96))!important;border-color:rgba(255,255,255,.18)!important;color:#aab8d6;box-shadow:var(--gl-hi),0 22px 50px rgba(30,36,80,.35)!important}
+html[data-gl=mixed] :is(#rail a,#rail .rbtn,#gnav a){color:#c3cfea}
+html[data-gl=mixed] :is(#rail .rb,#gnav .gb,#rail .ru){color:#fff}
+html[data-gl=mixed] #rail .ru small{color:#8ea0c4}
+html[data-gl=mixed] :is(#rail a:hover,#rail .rbtn:hover,#gnav a:hover){background:rgba(255,255,255,.14)!important;color:#fff}
+html[data-gl=mixed] #rail .rbtn{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.2)!important}
+html[data-gl=mixed] :is(#rail a.on,#gnav a.on){color:#fff!important}
+html[data-gl=mixed] #rail .tpill{color:#e8effc}
+html[data-gl=mixed] #rail:not(.pin) [data-tip]:hover:after,html[data-gl=mixed] #gnav:not(.pin) [data-tip]:hover:after{background:rgba(20,26,50,.92);color:#fff}
+/* login page */
+html[data-gl] body.auth{--bg0:var(--gl-base);--ink:var(--gl-txt);color-scheme:light}
+html[data-gl] body.auth :is(.tag,.lead,.sub,.legend,.hero p){color:var(--mut)}
+html[data-gl] body.auth :is(h1.name,.glass h2,label,.dial-c b,.stats b){color:var(--gl-txt)}
+html[data-gl] body.auth .glass{color:var(--gl-txt)}
+html[data-gl] body.auth .f input{background:rgba(255,255,255,.8)!important;border-color:var(--line)!important;color:var(--gl-txt)!important}
+html[data-gl] body.auth .f input::placeholder{color:#8591ad}
+html[data-gl] body.auth .grid,html[data-gl] body.auth .stars{opacity:.08}
+html[data-gl=mixed] body.auth .glass{background:linear-gradient(165deg,rgba(40,48,92,.94),rgba(16,20,44,.96))!important;color:#e8effc}
+html[data-gl=mixed] body.auth .glass :is(h2,label){color:#fff}
+html[data-gl=mixed] body.auth .glass .lead,html[data-gl=mixed] body.auth .glass .hint2{color:#9aa9c2}
+html[data-gl=mixed] body.auth .f input{background:rgba(255,255,255,.08)!important;color:#fff!important;border-color:rgba(255,255,255,.18)!important}
+
+/* hard-coded light-on-dark text in the dashboard, made readable */
+html[data-gl] body:not(.auth) h2{color:var(--mut)}
+html[data-gl] .kpi b,html[data-gl] .sc>div b,html[data-gl] .att b{color:var(--gl-txt)}
+html[data-gl] .kpi.bad b,html[data-gl] .sc b.bad,html[data-gl] .att b.bad{color:var(--bad)!important;text-shadow:none!important;background:none!important;animation:none!important}
+html[data-gl] .kpi.good b{color:var(--good)}
+html[data-gl] .kpi.bad span{color:var(--mut)!important;text-shadow:none!important}
+html[data-gl] .kpi.bad{background:var(--gl-fill)!important;animation:none!important}
+html[data-gl] .fsum span{background:rgba(255,255,255,.7);border-color:var(--line);color:var(--mut)}
+html[data-gl] .fsum span.on{color:var(--gl-txt)}
+html[data-gl] :is(#drawer,#notif) :is(h3,b,.big b,.g3 div b,.nh,.al b){color:var(--gl-txt)}
+html[data-gl] :is(#drawer,#notif) :is(small,.none,.dh small,.g3 div small,.nh button){color:var(--mut)}
+html[data-gl] #drawer .dx{background:rgba(20,32,58,.08);color:var(--gl-txt)}
+html[data-gl] .cal .c{color:#fff}
+html[data-gl] #gtoggle{background:linear-gradient(135deg,var(--g1),var(--g2))!important;border:1px solid rgba(255,255,255,.7)!important;color:#fff!important}
+html[data-gl=light] #rail button,html[data-gl=cream] #rail button{background:transparent!important;border:0!important;color:var(--gl-icon)!important}
+html[data-gl=light] #rail .rbtn,html[data-gl=cream] #rail .rbtn{background:rgba(255,255,255,.6)!important;border:1px solid var(--line)!important}
+html[data-gl=mixed] #rail :is(button,.rbtn,a,.bell){color:#c3cfea!important;background-color:transparent}
+html[data-gl=mixed] #rail a.on{color:#fff!important}
+html[data-gl=mixed] #rail .bell b{color:#fff}
+
+/* drawer details */
+html[data-gl] #drawer :is(.mo,h4,.sec h4,.leg,.leg span,.dh small,.dh .sub){color:var(--mut)}
+html[data-gl] #drawer .pill{color:var(--gl-txt);border-color:var(--line);background:rgba(255,255,255,.7)}
+html[data-gl] #drawer :is(.ln,.ln b,.ln span){color:var(--gl-txt)}
+html[data-gl] #drawer .cal .c.e{background:rgba(20,32,58,.06)}
+html[data-gl] .emp .nm,html[data-gl] .emp .mc b{color:var(--gl-txt)}
+html[data-gl] .emp :is(.nm small,.mc small){color:var(--mut)}
+html[data-gl] .emp>button{color:var(--gl-txt)}
+/* login details */
+html[data-gl] body.auth :is(.foot,.foot span){color:var(--mut)}
+html[data-gl] body.auth .foot :is(b,strong){color:var(--gl-txt)}
+html[data-gl=light] body.auth .wa,html[data-gl=cream] body.auth .wa{color:#0b7a55;border-color:rgba(11,122,85,.5);background:rgba(255,255,255,.6)}
+html[data-gl] body.auth .eye{color:var(--mut)}
+html[data-gl] body.auth :is(.hrow,.stats) span{color:var(--mut)}
+/* the sample window on the login page stays dark, like a screenshot */
+html[data-gl] body.auth :is(.mock,.mb,[class*=mock]){color:#e8effc}
+html[data-gl] body.auth .dial-c span,html[data-gl] body.auth .legend span{color:var(--mut)}
+html[data-gl] body.auth .mock{background:linear-gradient(160deg,#1c2548,#0f1732)!important;border:1px solid rgba(255,255,255,.18)!important;color:#e8effc}
+html[data-gl] body.auth .mock :is(b,.mb span){color:#fff}html[data-gl] body.auth .mock small{color:#9fb0cc}
+html[data-gl] .pill{color:var(--gl-txt)}html[data-gl] .pill.m,html[data-gl] .pill.warn,html[data-gl] .pill.late{color:var(--mt);border-color:var(--m)}
+html[data-gl] .pill.bad{color:var(--bad)}html[data-gl] .pill.good{color:var(--good)}html[data-gl] .pill.e{color:var(--e)}
+html[data-gl=mixed] body.auth .foot :is(b,strong){color:#fff}html[data-gl=mixed] body.auth .foot,html[data-gl=mixed] body.auth .foot span{color:#9aa9c2}
